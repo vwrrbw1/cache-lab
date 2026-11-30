@@ -26,6 +26,7 @@ void transpose_submit(int M, int N, int A[N][M], int B[M][N])
     int a0, a1, a2, a3, a4, a5, a6, a7;
 
     if (M == 64 && N == 64) {
+        /* 64x64 best-known: two-step 8x8 (1652). Keep as baseline. */
         for (i = 0; i < 64; i += 8) {
             for (j = 0; j < 64; j += 8) {
                 for (k = 0; k < 8; k++) {
