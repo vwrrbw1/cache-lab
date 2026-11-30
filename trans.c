@@ -26,16 +26,28 @@ void transpose_submit(int M, int N, int A[N][M], int B[M][N])
     int a0, a1, a2, a3, a4, a5, a6, a7;
 
     if (M == 64 && N == 64) {
-        /* 64x64 best-known: two-step 8x8 (1652). Keep as baseline. */
+        /* Stage the upper-right quadrant in B, then rotate it into place. */
         for (i = 0; i < 64; i += 8) {
             for (j = 0; j < 64; j += 8) {
-                for (k = 0; k < 8; k++) {
+                for (k = 0; k < 4; k++) {
                     a0 = A[i+k][j];   a1 = A[i+k][j+1]; a2 = A[i+k][j+2]; a3 = A[i+k][j+3];
-                    B[j][i+k]   = a0; B[j+1][i+k] = a1; B[j+2][i+k] = a2; B[j+3][i+k] = a3;
+                    a4 = A[i+k][j+4]; a5 = A[i+k][j+5]; a6 = A[i+k][j+6]; a7 = A[i+k][j+7];
+                    B[j][i+k] = a0;     B[j+1][i+k] = a1; B[j+2][i+k] = a2; B[j+3][i+k] = a3;
+                    B[j][i+k+4] = a4;   B[j+1][i+k+4] = a5;
+                    B[j+2][i+k+4] = a6; B[j+3][i+k+4] = a7;
                 }
-                for (k = 0; k < 8; k++) {
+                for (k = 0; k < 4; k++) {
+                    a0 = B[j+k][i+4]; a1 = B[j+k][i+5]; a2 = B[j+k][i+6]; a3 = B[j+k][i+7];
+                    a4 = A[i+4][j+k]; a5 = A[i+5][j+k]; a6 = A[i+6][j+k]; a7 = A[i+7][j+k];
+                    B[j+k][i+4] = a4;   B[j+k][i+5] = a5;
+                    B[j+k][i+6] = a6;   B[j+k][i+7] = a7;
+                    B[j+4+k][i] = a0;   B[j+4+k][i+1] = a1;
+                    B[j+4+k][i+2] = a2; B[j+4+k][i+3] = a3;
+                }
+                for (k = 4; k < 8; k++) {
                     a0 = A[i+k][j+4]; a1 = A[i+k][j+5]; a2 = A[i+k][j+6]; a3 = A[i+k][j+7];
-                    B[j+4][i+k]   = a0; B[j+5][i+k] = a1; B[j+6][i+k] = a2; B[j+7][i+k] = a3;
+                    B[j+4][i+k] = a0;   B[j+5][i+k] = a1;
+                    B[j+6][i+k] = a2;   B[j+7][i+k] = a3;
                 }
             }
         }
@@ -145,4 +157,3 @@ int is_transpose(int M, int N, int A[N][M], int B[M][N])
     }
     return 1;
 }
-

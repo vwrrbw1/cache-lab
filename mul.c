@@ -22,6 +22,29 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int i, j, k, ii, jj, kk, tmp;
+
+    /* 8x8 blocked multiply. Innermost loop fixes (ii, jj) and walks kk,
+       accumulating the whole k-block into tmp, so C[ii][jj] is written
+       once per k-block. C is garbage at the start: the first k-block
+       (k == 0) ASSIGNS C, later blocks ACCUMULATE. */
+    for (i = 0; i < N; i += 8) {
+        for (j = 0; j < N; j += 8) {
+            for (k = 0; k < M; k += 8) {
+                for (ii = i; ii < i + 8 && ii < N; ii++) {
+                    for (jj = j; jj < j + 8 && jj < N; jj++) {
+                        tmp = 0;
+                        for (kk = k; kk < k + 8 && kk < M; kk++)
+                            tmp += A[ii][kk] * B[kk][jj];
+                        if (k == 0)
+                            C[ii][jj] = tmp;
+                        else
+                            C[ii][jj] += tmp;
+                    }
+                }
+            }
+        }
+    }
 }
 
 /*
